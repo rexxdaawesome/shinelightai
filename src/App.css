@@ -572,3 +572,120 @@ button { font: inherit; color: inherit; }
   .workspace__bar { gap: 4px; }
 }
 .limit-card .btn { color: var(--ink); }
+
+/* =====================================================================
+   Liquid Glass (Settings → General). Ported from rust-glass: the numbers
+   come from its Material::REGULAR and Material::THICK presets. The bend
+   itself is an SVG filter built in src/lib/liquidGlass.js (--lens).
+   ===================================================================== */
+:root[data-glass='on'] {
+  /* light_range 0.62..1 on light glass, dark_range 0.06..0.52 on dark glass */
+  --glass-face: light-dark(rgb(255 255 255 / 0.4), rgb(30 32 38 / 0.42));
+  --glass-face-thick: light-dark(rgb(255 255 255 / 0.56), rgb(22 24 29 / 0.6));
+  --glass-face-hi: light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.14));
+  /* rim 0.75 from the top-left light, rim_base 0.34 all round, dark_edge 0.22, inner_glow 0.16 */
+  --glass-rim:
+    inset 1.5px 1.5px 0 -0.5px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.32)),
+    inset -1px -1px 0 -0.25px light-dark(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.12)),
+    inset 0 0 0 0.75px light-dark(rgb(20 24 40 / 0.1), rgb(255 255 255 / 0.08)),
+    inset 0 0 16px light-dark(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04));
+  /* shadow 0.16, radius 16, y 6 (regular); 0.26, 34, 14 (thick) */
+  --glass-shadow: 0 6px 16px -4px rgb(10 12 30 / 0.16);
+  --glass-shadow-thick: 0 14px 34px -8px rgb(10 12 30 / 0.26);
+  --composer: var(--glass-face);
+}
+
+/* Glass needs something behind it to bend. */
+:root[data-glass='on'] body {
+  background: light-dark(#eef0f6, #0d0e13);
+}
+:root[data-glass='on'] body::before {
+  content: '';
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 22%, light-dark(rgb(108 92 255 / 0.42), rgb(108 92 255 / 0.5)), transparent 70%),
+    radial-gradient(36vmax 32vmax at 86% 16%, light-dark(rgb(255 154 60 / 0.42), rgb(255 128 40 / 0.4)), transparent 70%),
+    radial-gradient(40vmax 30vmax at 70% 92%, light-dark(rgb(40 190 200 / 0.32), rgb(30 150 170 / 0.4)), transparent 70%),
+    radial-gradient(30vmax 26vmax at 30% 90%, color-mix(in srgb, var(--light) 40%, transparent), transparent 70%),
+    linear-gradient(120deg, transparent 38%, light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.05)) 48%, transparent 58%);
+  transition: --light 500ms ease;
+}
+
+:root[data-glass='on'] .sidebar {
+  margin: 10px 0 10px 10px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--glass-face-thick);
+  backdrop-filter: blur(11px) saturate(1.6);
+  box-shadow: var(--glass-rim), var(--glass-shadow-thick);
+}
+:root[data-glass='on'] .app[data-sidebar='closed'] .sidebar { margin: 0; box-shadow: none; }
+:root[data-glass='on'] .app { grid-template-columns: 282px minmax(0, 1fr); }
+:root[data-glass='on'] .app[data-sidebar='closed'] { grid-template-columns: 0 minmax(0, 1fr); }
+:root[data-glass='on'] .thread-item:hover,
+:root[data-glass='on'] .thread-item[data-active],
+:root[data-glass='on'] .side-usage:hover,
+:root[data-glass='on'] .account:hover { background: var(--glass-face-hi); }
+
+/* regular glass: controls and cards */
+:root[data-glass='on'] :is(.prompt-bar__field, .suggestion, .version-card, .side-action, .limit-card, .mode-tabs, .segmented, .bubble, .user-file, .btn, .context-meter__panel) {
+  background: var(--glass-face);
+  -webkit-backdrop-filter: blur(4.2px) saturate(1.45);
+  backdrop-filter: blur(4.2px) var(--lens,) saturate(1.45);
+  border-color: transparent;
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+:root[data-glass='on'] .mode-tabs, :root[data-glass='on'] .segmented { padding: 4px; }
+:root[data-glass='on'] .mode-tabs button[aria-selected='true'],
+:root[data-glass='on'] .segmented button[aria-checked='true'] {
+  background: var(--glass-face-hi);
+  box-shadow: inset 1px 1px 0 -0.25px rgb(255 255 255 / 0.7), 0 2px 6px -2px rgb(10 12 30 / 0.2);
+}
+:root[data-glass='on'] :is(.suggestion, .version-card, .side-action, .btn):hover:not(:disabled) {
+  background: var(--glass-face-hi);
+  border-color: transparent;
+}
+:root[data-glass='on'] .version-card[data-active] { box-shadow: var(--glass-rim), var(--glass-shadow), 0 0 0 1.5px var(--ink); }
+:root[data-glass='on'] .engine-pill { background: var(--glass-face); backdrop-filter: blur(4px); }
+:root[data-glass='on'] .lit::before { opacity: 0.6; }
+
+/* thick glass: dialogs */
+:root[data-glass='on'] .settings {
+  border: 0;
+  background: var(--glass-face-thick);
+  -webkit-backdrop-filter: blur(11px) saturate(1.6);
+  backdrop-filter: blur(11px) var(--lens,) saturate(1.6);
+  box-shadow: var(--glass-rim), var(--glass-shadow-thick);
+}
+:root[data-glass='on'] .settings::backdrop { background: rgb(15 18 24 / 0.25); backdrop-filter: blur(6px); }
+:root[data-glass='on'] .choice { background: var(--glass-face); border-color: transparent; box-shadow: var(--glass-rim); }
+:root[data-glass='on'] .choice[aria-checked='true'] { box-shadow: var(--glass-rim), inset 0 0 0 1.5px var(--ink); }
+:root[data-glass='on'] .prompt-view { background: var(--glass-face); }
+
+/* conversation scrolls under the floating composer, so the glass has content to bend */
+:root[data-glass='on'] .conversation { position: relative; }
+:root[data-glass='on'] .conversation > .composer {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  padding-top: 24px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 70%, light-dark(rgb(238 240 246 / 0.85), rgb(13 14 19 / 0.85)));
+}
+:root[data-glass='on'] .conversation > .composer > * { pointer-events: auto; }
+:root[data-glass='on'] .conversation .thread__inner { padding-bottom: 190px; }
+:root[data-glass='on'] .workspace { margin: 0 10px 10px 0; border-radius: 22px; overflow: hidden; box-shadow: var(--glass-rim), var(--glass-shadow-thick); }
+:root[data-glass='on'] .app[data-mode='build'] .conversation { border-right: 0; }
+
+@media (max-width: 900px) {
+  :root[data-glass='on'] .app, :root[data-glass='on'] .app[data-sidebar='closed'] { grid-template-columns: minmax(0, 1fr); }
+  :root[data-glass='on'] .sidebar { margin: 0; border-radius: 0 24px 24px 0; }
+  :root[data-glass='on'] .workspace { margin: 0; border-radius: 0; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-glass='on'] { --glass-face: var(--surface); --glass-face-thick: var(--surface); }
+  :root[data-glass='on'] * { backdrop-filter: none !important; }
+}

@@ -5,6 +5,7 @@ import UsageBars from './UsageBars.jsx';
 import { MODELS, MODEL_ORDER, BUILD_COST, EFFORT_SETTINGS } from '../config/models.js';
 import { BASE_PROMPT, MODEL_PERSONAS, SHINEBASE_PROMPT } from '../config/prompts.js';
 import { LIMITS } from '../lib/usage.js';
+import { save } from '../lib/storage.js';
 
 const TABS = [
   ['general', 'General'],
@@ -73,6 +74,32 @@ export default function SettingsDialog({ open, tab, onTab, onClose, settings, on
                     role="radio"
                     aria-checked={settings.theme === v}
                     onClick={() => onSettings({ theme: v })}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+              <h3>Liquid Glass</h3>
+              <p className="settings__text">
+                Panels and controls become glass that bends, blurs and tints what is behind them, ported from rust-glass.
+                The page reloads when you change this.
+              </p>
+              <div className="segmented" role="radiogroup" aria-label="Liquid Glass">
+                {[
+                  [false, 'Off'],
+                  [true, 'On']
+                ].map(([v, l]) => (
+                  <button
+                    key={l}
+                    type="button"
+                    role="radio"
+                    aria-checked={Boolean(settings.glass) === v}
+                    onClick={() => {
+                      if (Boolean(settings.glass) === v) return;
+                      // Write straight away: the page reloads before React's save effect would run.
+                      save('settings', { ...settings, glass: v });
+                      window.location.reload();
+                    }}
                   >
                     {l}
                   </button>

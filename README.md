@@ -4,6 +4,7 @@ A chat assistant and website builder that runs entirely in the browser.
 
 - **Chat** with three models: Twilight 4.5 (fastest), Solar Sun 5.2 (balanced) and Bulbon 5.5 (most capable).
 - **Shinebase** writes a complete website as one HTML file, with a live preview, a code view, versions, download and "open in new tab".
+- **Liquid Glass** (Settings → General): panels and controls become glass that bends, blurs and tints what is behind them. The page reloads when you switch it.
 - **Usage limits**: a 5-hour limit and a weekly limit, shown in the sidebar and in Settings → Usage.
 
 ## Engines
@@ -29,5 +30,7 @@ npm run dev
 ```
 
 `npm run build` writes one self-contained file, `dist/index.html`. Pushing to `main` deploys it to GitHub Pages through `.github/workflows/pages.yml`.
+
+Liquid Glass is a web port of the glass material from [rust-glass](https://github.com/MasterKPG/rust-glass) (MIT / Apache-2.0): its REGULAR, THICK and CLEAR presets, with the edge bend and colour dispersion rebuilt as an SVG displacement filter in `src/lib/liquidGlass.js`. The bend shows in Chrome and Edge; other browsers get the blur, tint and rim light.
 
 UI components AgentGate, ContextMeter, CallChip, ThoughtLine and PromptBar are from React Bits.
